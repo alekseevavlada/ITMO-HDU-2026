@@ -111,7 +111,7 @@ def fit_als(grams, rhs):
         factors = updated
         if change < 1e-10:
             return Model(factors, least_squares(grams, rhs, factors))
-    raise RuntimeError("Чередующийся МНК не сошёлся")
+    raise RuntimeError("Чередующийся МНК не сошелся")
 
 
 def integer_ratios(values, reference):
