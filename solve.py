@@ -89,6 +89,13 @@ def least_squares(grams, rhs, district):
     return beta
 
 
+def dot_product(left, right):
+    """Скалярное произведение векторов одинаковой длины."""
+    if len(left) != len(right):
+        raise ValueError("Длины векторов не совпадают")
+    return math.fsum(x * y for x, y in zip(left, right))
+
+
 def fit_als(grams, rhs):
     """Чередуем МНК для общих весов и одномерный МНК для каждого района."""
     factors = dict.fromkeys(sorted(grams), 1.0)
@@ -96,8 +103,8 @@ def fit_als(grams, rhs):
         beta = least_squares(grams, rhs, factors)
         updated = {}
         for d in factors:
-            gb = [math.sumprod(row, beta) for row in grams[d]]
-            updated[d] = math.sumprod(beta, rhs[d]) / math.sumprod(beta, gb)
+            gb = [dot_product(row, beta) for row in grams[d]]
+            updated[d] = dot_product(beta, rhs[d]) / dot_product(beta, gb)
         minimum = min(updated.values())
         updated = {d: v / minimum for d, v in updated.items()}
         change = max(abs(updated[d] - factors[d]) for d in factors)
