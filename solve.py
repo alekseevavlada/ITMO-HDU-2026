@@ -8,7 +8,7 @@ from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "itmo-hdu-flat-price-prediction-2026-2027"
-ERROR_BOUND = 250_000  # Гипотеза о границе шума в обучающих ценах, руб.
+ERROR_BOUND = 250_000  # Гипотеза о границе шума 
 FEATURES = (
     "intercept", "gas", "hot_water", "central_heating", "kitchen_area > 10",
     "bath_area > 15", "year < 1940", "ceil_height > 3", "floor_max >= 10",
@@ -33,7 +33,6 @@ def features(r):
         float(r["ceil_height"]) > 3, top >= 10, floor == 1, floor == top,
         extra == 1, extra == 2, rooms == 1, rooms == 2, rooms == 3, rooms >= 4,
     )
-    # Храним только индексы единиц в двоичном векторе признаков.
     active = tuple(i for i, flag in enumerate(flags) if flag)
     return r["district_name"], float(r["total_area"]), active
 
@@ -52,7 +51,6 @@ def zeros():
 
 
 def statistics_by_district(rows):
-    """Для каждого района накапливаем G = XᵀX и h = Xᵀy, строка X равна S·x."""
     grams = defaultdict(zeros)
     rhs = defaultdict(lambda: [0.0] * P)
     for d, area, active, price in rows:
@@ -74,7 +72,6 @@ def least_squares(grams, rhs, district):
             for j in range(i + 1):
                 a[i][j] += factor ** 2 * grams[d][i][j]
 
-    # A = L Lᵀ, затем L z = b и Lᵀ beta = z.
     lower, z, beta = zeros(), [0.0] * P, [0.0] * P
     for i in range(P):
         for j in range(i + 1):
@@ -101,7 +98,6 @@ def fit_als(grams, rhs):
         for d in factors:
             gb = [math.sumprod(row, beta) for row in grams[d]]
             updated[d] = math.sumprod(beta, rhs[d]) / math.sumprod(beta, gb)
-        # Масштабы двух множителей по отдельности не идентифицируются.
         minimum = min(updated.values())
         updated = {d: v / minimum for d, v in updated.items()}
         change = max(abs(updated[d] - factors[d]) for d in factors)
@@ -122,7 +118,6 @@ def integer_ratios(values, reference):
 
 
 def fit_scale(rows, base):
-    """Пересекаем интервалы из |y - c·f| ≤ ERROR_BOUND и выбираем простую дробь."""
     low, high = 0.0, math.inf
     for d, area, active, price in rows:
         f = base.predict(d, area, active)
@@ -181,14 +176,13 @@ def submit(test_path, output_path, model):
             writer.writerow((idx, math.floor(value + 0.5)))
     if not ids:
         raise ValueError("Empty test data")
-    print(f"Записано прогнозов — {len(ids)}. Файл — {output_path}")
 
 
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--data-dir", type=Path, default=DATA)
     p.add_argument("--output", type=Path, default=ROOT / "submission.csv")
-    p.add_argument("--validate", action="store_true", help="Проверить разбиение 80/20 и показать коэффициенты")
+    p.add_argument("--validate", action="store_true")
     args = p.parse_args()
     train, test = args.data_dir / "data.csv", args.data_dir / "test.csv"
     if args.output.resolve() in (train.resolve(), test.resolve()):
