@@ -1,8 +1,3 @@
-"""Structural flat-price model, using only released training features and labels.
-
-Run: python solve.py --validate
-Output: submission.csv. No third-party dependencies.
-"""
 import argparse
 import csv
 import math
